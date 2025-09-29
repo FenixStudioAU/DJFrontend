@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+Fenix Visualizer (Community Edition)
+Copyright (C) 2025 <Your Name or Org>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details. 
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fenix DJ Frontend - Community Edition</title>
+  <style>
+    :root{--bg:#0b0d10;--panel:#12161b;--panel-2:#171c22;--text:#e9eef5;--muted:#9fb0c3;--brand:#6cf;--accent:#9c6cff;--ok:#43d39e;--warn:#ffb454;--danger:#ff6b6b;--border:#243040;--shadow:0 10px 30px rgba(0,0,0,.35);--radius:16px;--gap:14px}
+html, body { scrollbar-gutter: stable both-edges; }
+    *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial}
+    header{position:sticky;top:0;z-index:50;backdrop-filter:saturate(150%) blur(6px);background:linear-gradient(180deg,rgba(20,24,30,.9),rgba(20,24,30,.6));border-bottom:1px solid var(--border)}
+    .topbar{max-width:1580px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+    .brand{font-weight:700;letter-spacing:.4px}.brand b{color:var(--brand)}
+    .wrap{max-width:1580px;margin:16px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}@media(max-width:1200px){.grid{grid-template-columns:1fr}}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}.panel h3{margin:0 0 10px;font-size:15px;color:var(--muted)}
+    .left{position:sticky;top:0px;align-self:start}.program{padding:14px;position:relative}
+    .program-frame{width:100%;aspect-ratio:16/9;height:auto;background:#000;border:1px solid #000;border-radius:12px;overflow:hidden;position:relative}
+    .program-frame iframe,.program-frame .fallback{width:100%;height:100%;border:0;display:block;background:#000}
+    .program-toolbar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.program-toolbar .url{flex:1 1 420px;min-width:280px}
+    .tabs{padding:12px}.tab-bar{display:flex;gap:8px;border-bottom:1px solid var(--border);padding:0 4px}.tab-btn{appearance:none;background:transparent;border:0;color:var(--muted);padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent}.tab-btn[aria-selected="true"]{color:var(--text);border-color:var(--brand)}.tab-panel{display:none;padding:14px 6px}.tab-panel.active{display:block}
+    .row{display:flex;align-items:center;gap:10px}.row+.row{margin-top:10px}.grid2{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .list{margin-top:10px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .list-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--border)}.list-item:first-child{border-top:0}
+    .list-item[draggable="true"]{cursor:grab}.list-item.dragging{opacity:.6}.drop-target{outline:2px dashed var(--brand);outline-offset:-6px;border-radius:10px}
+    .played-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;background:#0c1612;border:1px solid #174734;color:#67d5a1;font-size:11px}
+    .meta{color:var(--muted);font-size:12px}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+    .btn{appearance:none;border:1px solid var(--border);background:var(--panel-2);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:600}.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(1px)}.btn.primary{background:linear-gradient(180deg,var(--brand),#4aa7e6);color:#08131c;border-color:#348fcf}.btn.ghost{background:transparent}.btn.warn{background:linear-gradient(180deg,var(--warn),#e79b39);color:#2a1906;border-color:#c07c28}.btn.danger{background:linear-gradient(180deg,var(--danger),#e15454);color:#1c0606;border-color:#b04040}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#0f141a;border:1px solid var(--border);color:var(--muted);font-size:12px}
+    .input,select,textarea{width:100%;padding:10px 12px;background:#0f141a;color:var(--text);border:1px solid var(--border);border-radius:10px}label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    .note{color:var(--muted);font-size:13px}.tiny{font-size:12px;color:var(--muted)}
+    footer{margin:48px 0 24px;text-align:center;color:var(--muted)}.safe-area{height:56px}
+    .fx-overlay{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .25s ease;border-radius:12px}
+  .tab-panel { min-height: 520px; }
+.topbar > * { white-space: nowrap; }
+.tab-panel { min-height: 520px; }
+
+/* === Bulletproof player column: fixed width at desktop so .program-frame never shifts on Show → Play === */
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: 960px minmax(0, 1fr); } /* adjust 960px if you want bigger/smaller */
+  .left { width: 960px; }
+  .program-frame { width: 100%; }
+}
+
+
+/* === FX Layer over the player === */
+.program-frame { position: relative; }
+.program-frame iframe { position: relative; z-index: 1; }
+.fx-layer { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+.fx-emoji { position:absolute; will-change:transform,opacity; user-select:none; }
+
+/* Rain + bounce */
+@keyframes fxFallBounce{
+  0%  { transform: translate3d(var(--x,0), calc(-1.20 * var(--H, 100%)), 0) scale(var(--s,1)); opacity:0; }
+  10% { opacity:1; }
+  70% { transform: translate3d(var(--x,0), calc(var(--H, 100%) - 20px), 0) scale(var(--s,1)); }
+  82% { transform: translate3d(var(--x,0), calc(var(--H, 100%) - 30px), 0) scale(var(--s,1)); }
+  92% { transform: translate3d(var(--x,0), calc(var(--H, 100%) - 10px), 0) scale(var(--s,1)); }
+  100%{ transform: translate3d(var(--x,0), var(--H, 100%), 0) scale(var(--s,1)); opacity:0; }
+}
+
+/* Explosion */
+@keyframes fxExplode{
+  0%  { transform: translate3d(0,0,0) scale(var(--s,1)); opacity:0; }
+  10% { opacity:1; }
+  100%{ transform: translate3d(var(--dx,0), var(--dy,0), 0) rotate(var(--rot,0deg)) scale(var(--s,1)); opacity:0; }
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand"><b>Fenix</b> DJ Frontend</div>
+      <span class="chip" id="clock">--:--:--</span>
+      <span class="chip" id="nowPlayingChip">Now Playing: —</span>
+      <span class="chip">OS Community Edition</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <div class="left panel program">
+        <div class="program-frame" id="programFrame">
+          <iframe id="player" title="Program Player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <div class="fx-layer" id="fxLayer"></div>
+          <div class="fallback" id="fallback" hidden>
+            <div style="color:#fff;display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:10px;">
+              <div>Embed blocked or failed</div>
+              <button class="btn" id="openNewTab">Open source in new tab</button>
+            </div>
+          </div>
+          <div class="fx-overlay" id="fxOverlay" aria-hidden="true"></div>
+        </div>
+        <div class="safe-area" aria-hidden="true"></div>
+        <div class="program-toolbar">
+          <input class="input url" id="manualUrl" placeholder="Paste a URL (YouTube, SoundCloud, MP3, Suno...)" />
+          <button class="btn primary" id="playNow">Play Now</button>
+          <button class="btn" id="saveToLib">Save to Library</button>
+          <button class="btn" id="openSrc">Open Source</button>
+         <button class="btn" id="presenter" hidden>Open Presenter Window</button>
+          <button class="btn ghost" id="clearPlayer">Clear</button>
+        </div>
+<div class="program-toolbar" id="fxControls" style="margin-top:8px;">
+  <input class="input" id="emojiInput" placeholder="Emojis (e.g. 😂💸✨🔥)" style="max-width:300px" />
+  <button class="btn" id="fxRain">Emoji Rain</button>
+  <button class="btn" id="fxBoom">Emoji Explosion</button>
+  <span class="tiny">FX last ~5s</span>
+</div>
+       
+      </div>
+
+      <div class="panel tabs">
+        <div class="tab-bar" role="tablist" aria-label="Views">
+          <button class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-show" id="tabbtn-show">Show</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-library" id="tabbtn-library">Library</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-queue" id="tabbtn-queue">Queue</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-notes" id="tabbtn-notes">Notes</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-history" id="tabbtn-history">History</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-fx" id="tabbtn-fx">FX</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-settings" id="tabbtn-settings">Settings</button>
+        </div>
+
+        <!-- SHOW -->
+        <section class="tab-panel active" id="tab-show" role="tabpanel" aria-labelledby="tabbtn-show">
+          <div class="grid2">
+            <div>
+              <label for="showSelect">Current show</label>
+              <div class="row">
+                <select id="showSelect"></select>
+                <button class="btn" id="newShow">New Show</button>
+                <button class="btn ghost" id="renameShow">Rename</button>
+                <button class="btn warn" id="archiveShow">Archive</button>
+              </div>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <div class="toolbar">
+                <button class="btn" id="addSongToShow">Add song</button>
+                <button class="btn" id="importFromLib">Add from library</button>
+                <button class="btn ghost" id="resetPlayed">Reset Played</button>
+                <label class="chip"><input type="checkbox" id="persistPlayed" style="margin-right:8px;">Persist Played</label>
+                <button class="btn" id="exportShow">Export Show JSON</button>
+                <input type="file" id="importShowInput" accept="application/json" hidden>
+                <button class="btn" id="importShow">Import Show JSON</button>
+                <button class="btn warn" id="loadDemo">Load Demo Data</button>
+              </div>
+            </div>
+          </div>
+          <div class="list" id="showPlaylist"></div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section class="tab-panel" id="tab-library" role="tabpanel" aria-labelledby="tabbtn-library">
+          <div class="row">
+            <input class="input" id="libSearch" placeholder="Search library by title, artist, tag or source" />
+            <button class="btn" id="newLibrarySong">Add by URL</button>
+            <button class="btn ghost" id="exportLib">Export Library</button>
+          </div>
+          <div style="overflow:auto;margin-top:10px;">
+            <table id="libTable">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Artist</th>
+                  <th>Source</th>
+                  <th>Tags</th>
+                  <th style="width:260px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- QUEUE -->
+        <section class="tab-panel" id="tab-queue" role="tabpanel" aria-labelledby="tabbtn-queue">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="btn primary" id="queuePlayNext">Play Next</button>
+            <button class="btn" id="queueClear">Clear Queue</button>
+            <span class="tiny" id="queueMode">Mode: Manual Advance</span>
+          </div>
+          <div class="list" id="queueList"></div>
+        </section>
+
+        <!-- NOTES -->
+        <section class="tab-panel" id="tab-notes" role="tabpanel" aria-labelledby="tabbtn-notes">
+          <div class="grid2">
+            <div>
+              <label for="notesArea">Show script / notes (autosaves)</label>
+              <textarea id="notesArea" rows="12" placeholder="Segment beats, reads, guests, time checks..."></textarea>
+              <div class="tiny" id="notesSaved">Not saved</div>
+            </div>
+            <div>
+              <label>Timers</label>
+              <div class="row"><button class="btn" data-timer="60">+1:00</button><button class="btn" data-timer="180">+3:00</button><button class="btn" data-timer="300">+5:00</button></div>
+              <div id="timers" class="list" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section class="tab-panel" id="tab-history" role="tabpanel" aria-labelledby="tabbtn-history">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="btn ghost" id="exportHistory">Export CSV</button>
+            <span class="tiny">Recent items</span>
+          </div>
+          <div class="list" id="historyList"></div>
+        </section>
+
+        <!-- FX -->
+        <section class="tab-panel" id="tab-fx" role="tabpanel" aria-labelledby="tabbtn-fx">
+          <div class="grid2">
+            <div>
+              <h3>Program Effects</h3>
+              <div class="toolbar" style="margin-bottom:10px;">
+                <button class="btn" id="fxFadeIn">Fade In (2s)</button>
+                <button class="btn" id="fxFadeOut">Fade Out (2s)</button>
+                <button class="btn" id="fxBlackout">Toggle Blackout</button>
+              </div>
+              <div class="toolbar">
+                <button class="btn" id="fxBeep">Censor Beep (1s)</button>
+                <span class="tiny">Beep overlays via WebAudio. Visual fades/blackout are container-level so OBS sees them.</span>
+              </div>
+            </div>
+            <div>
+              <h3>Notes</h3>
+              <div class="tiny">We can’t apply filters inside third-party iframes. These effects are visual or overlaid tones.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="tabbtn-settings">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <button class="btn" id="exportAll">Export ALL (JSON)</button>
+            <input type="file" id="importAllInput" accept="application/json" hidden>
+            <button class="btn" id="importAll">Import ALL (JSON)</button>
+            <button class="btn warn" id="loadDemo2">Load Demo Data</button>
+            <button class="btn danger" id="wipeAll">Wipe All Data</button>
+          </div>
+          <div class="tiny">Export/Import includes Shows, Songs, Queue, History, and Current Show. Use with care.</div>
+        </section>
+      </div>
+    </div>
+
+    <footer><div><a href="https://fenixstudio.org/">Fenix Studio</a> — DJ Frontend OS Community Edition</div></footer>
+  </div>
+
+  <script>
+    // --- Storage helpers ---
+    const Store={load:(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},save:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),remove:k=>localStorage.removeItem(k)};
+
+    // --- State ---
+    const state={songs:Store.load('dj.songs',[]),shows:Store.load('dj.shows',[]),showSongs:Store.load('dj.showSongs',[]),queue:Store.load('dj.queue',[]),history:Store.load('dj.history',[]),currentShowId:Store.load('dj.currentShow',null),notes:Store.load('dj.notes',''),lastSrc:null,persistPlayed:Store.load('dj.persistPlayed',false)};
+    const session={played:{}, presenter:null};
+    const el=id=>document.getElementById(id);
+
+    // --- Seed demo if empty ---
+    if(state.songs.length===0&&state.shows.length===0){
+      const yt1=makeSong({title:'Too Hot to Handel',artist:'Fenix',url:'https://youtu.be/qh7TDvZ-Gz4',tags:['Sexy','yt']});
+      const yt2=makeSong({title:'Harden up',artist:'Fenix',url:'https://youtu.be/YiceBKGLUKQ',tags:['Metal','yt']});
+      const sc1=makeSong({title:'Guilty',artist:'Fenix',url:'https://soundcloud.com/f3n1x-843729347/guilty?si=fc7f1690851846b0af6187b77e80d32b&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing',tags:['sc']});
+      const show=makeShow({name:'Demo Show'});addSongToShow(show.id,yt1.id);addSongToShow(show.id,yt2.id);addSongToShow(show.id,sc1.id);state.currentShowId=show.id;persistAll();
+    }
+
+    // --- Models ---
+    function uid(){return Math.random().toString(36).slice(2,10)}
+    function persist(k){Store.save('dj.'+k,state[k])}
+    function persistAll(){['songs','shows','showSongs','queue','history'].forEach(persist);Store.save('dj.currentShow',state.currentShowId);Store.save('dj.notes',state.notes);Store.save('dj.persistPlayed',state.persistPlayed)}
+
+    function makeSong({title,artist,url,tags=[]}){const {embedUrl,sourceType}=normalizeUrl(url);const s={id:uid(),title,artist,url,embedUrl,sourceType,tags};state.songs.push(s);persist('songs');return s}
+    function makeShow({name,description}){const sh={id:uid(),name,description:description||''};state.shows.push(sh);persist('shows');return sh}
+    function addSongToShow(showId,songId){const order=state.showSongs.filter(x=>x.showId===showId).length;const ss={id:uid(),showId,songId,order};state.showSongs.push(ss);persist('showSongs');return ss}
+
+    // --- URL normalizer ---
+    function normalizeUrl(url){try{const u=new URL(url);const host=u.hostname.replace(/^www\./,'');if(host.includes('youtube.com')||host==='youtu.be'){let id=null;if(host==='youtu.be')id=u.pathname.slice(1);else if(u.pathname==='/watch')id=u.searchParams.get('v');else if(u.pathname.startsWith('/shorts/'))id=u.pathname.split('/')[2];if(id)return{embedUrl:`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`,sourceType:'youtube'}}if(host.includes('soundcloud.com')){return{embedUrl:'https://w.soundcloud.com/player/?url='+encodeURIComponent(url)+'&auto_play=true',sourceType:'soundcloud'}}if(/(\.mp3|\.ogg|\.wav|\.m4a)(\?|$)/i.test(u.pathname)){const embed='data:text/html,'+encodeURIComponent(`<!doctype html><meta charset=utf-8><audio controls autoplay src="${url}" style="width:100%;height:50px"></audio>`);return{embedUrl:embed,sourceType:'audio'}}return{embedUrl:url,sourceType:'page'}}catch(e){return{embedUrl:url,sourceType:'unknown'}}}
+
+    // --- Player ---
+    function playUrl(url,title){const {embedUrl}=normalizeUrl(url);state.lastSrc=url;el('fallback').hidden=true;const iframe=el('player');try{iframe.src=embedUrl;logHistory({title:title||url,url});updateNowPlaying(title||url);if(session.presenter&&!session.presenter.closed){session.presenter.postMessage({type:'setSrc',src:embedUrl},'*')}}catch(e){el('fallback').hidden=false}}
+    function updateNowPlaying(text){el('nowPlayingChip').textContent='Now Playing: '+text}
+
+    // --- History ---
+    function logHistory(item){state.history.unshift({id:uid(),startedAt:new Date().toISOString(),...item});state.history=state.history.slice(0,2000);persist('history');renderHistory()}
+
+    // --- Tabs ---
+    function setActiveTab(id){document.querySelectorAll('.tab-btn').forEach(b=>b.setAttribute('aria-selected',String(b.id==='tabbtn-'+id)));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id))}
+
+    // --- Rendering ---
+    function renderShows(){const sel=el('showSelect');sel.innerHTML='';state.shows.forEach(sh=>{const o=document.createElement('option');o.value=sh.id;o.textContent=sh.name;sel.appendChild(o)});if(!state.currentShowId&&state.shows[0])state.currentShowId=state.shows[0].id;sel.value=state.currentShowId||'';el('persistPlayed').checked=!!state.persistPlayed;loadPlayedForShow();renderShowPlaylist()}
+
+    function playedKey(showId){return 'dj.played.'+showId}
+    function loadPlayedForShow(){session.played={};if(!state.persistPlayed)return;const raw=Store.load(playedKey(state.currentShowId),{});session.played=raw||{}}
+    function savePlayedForShow(){if(!state.persistPlayed)return;Store.save(playedKey(state.currentShowId),session.played)}
+
+    function renderShowPlaylist(){const box=el('showPlaylist');box.innerHTML='';const list=state.showSongs.filter(x=>x.showId===state.currentShowId).sort((a,b)=>a.order-b.order);if(list.length===0){box.innerHTML=`<div class="list-item"><div class="meta">No songs in this show yet</div></div>`;return}list.forEach(ss=>{const song=state.songs.find(s=>s.id===ss.songId);if(!song)return;const played=session.played[ss.id]===true;const row=document.createElement('div');row.className='list-item';row.setAttribute('draggable','true');row.dataset.ssid=ss.id;row.innerHTML=`<div><div><strong>${escapeHtml(song.title)}</strong> ${played?'<span class=\'played-chip\'>Played</span>':''}</div><div class=\"meta\">${escapeHtml(song.artist||'')} · ${song.sourceType||''}</div></div><div class=\"row\"><button class=\"btn\" data-act=\"play\" data-id=\"${song.id}\" data-ssid=\"${ss.id}\">Play</button><button class=\"btn\" data-act=\"queue\" data-id=\"${song.id}\">Queue</button>${played?`<button class='btn ghost' data-act='unplay' data-ssid='${ss.id}'>Mark Unplayed</button>`:''}<button class=\"btn\" data-act=\"editSong\" data-id=\"${song.id}\">Edit</button><button class=\"btn ghost\" data-act=\"remove\" data-ssid=\"${ss.id}\">Remove</button></div>`;box.appendChild(row)});enableDndShow(box)}
+
+    function renderLibrary(){const tbody=document.querySelector('#libTable tbody');const q=el('libSearch').value.trim().toLowerCase();const rows=state.songs.filter(s=>!q||[s.title,s.artist,s.sourceType,(s.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));tbody.innerHTML='';rows.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.artist||'')}</td><td>${s.sourceType||''}</td><td>${(s.tags||[]).map(t=>`<span class=\"chip\">${escapeHtml(t)}</span>`).join(' ')}</td><td><button class=\"btn\" data-act=\"preview\" data-id=\"${s.id}\">Preview</button><button class=\"btn\" data-act=\"addToShow\" data-id=\"${s.id}\">Add to Show</button><button class=\"btn\" data-act=\"edit\" data-id=\"${s.id}\">Edit</button><button class=\"btn ghost\" data-act=\"deleteSong\" data-id=\"${s.id}\">Delete</button></td>`;tbody.appendChild(tr)})}
+
+    function renderQueue(){const box=el('queueList');box.innerHTML='';if(state.queue.length===0){box.innerHTML=`<div class=\"list-item\"><div class=\"meta\">Queue is empty</div></div>`;return}state.queue.forEach((qItem,idx)=>{const song=state.songs.find(s=>s.id===qItem.songId);const title=song?song.title:qItem.url;const row=document.createElement('div');row.className='list-item';row.setAttribute('draggable','true');row.dataset.idx=idx;row.innerHTML=`<div><div><strong>${escapeHtml(title)}</strong></div><div class=\"meta\">#${idx+1}</div></div><div class=\"row\"><button class=\"btn\" data-act=\"queuePlay\" data-idx=\"${idx}\">Play</button><button class=\"btn ghost\" data-act=\"queueRemove\" data-idx=\"${idx}\">Remove</button></div>`;box.appendChild(row)});enableDndQueue(box)}
+
+    function renderHistory(){const box=el('historyList');box.innerHTML='';if(state.history.length===0){box.innerHTML=`<div class=\"list-item\"><div class=\"meta\">Nothing played yet</div></div>`;return}state.history.slice(0,50).forEach(h=>{const row=document.createElement('div');row.className='list-item';row.innerHTML=`<div><div><strong>${escapeHtml(h.title||h.url)}</strong></div><div class=\"meta\">${new Date(h.startedAt).toLocaleString()}</div></div><div class=\"row\"><button class=\"btn\" data-act=\"historyReplay\" data-url=\"${encodeURIComponent(h.url||'')}\">Replay</button></div>`;box.appendChild(row)})}
+
+    // --- DnD Show ---
+    function enableDndShow(container){let dragEl=null;container.querySelectorAll('.list-item[draggable="true"]').forEach(item=>{item.addEventListener('dragstart',e=>{dragEl=item;item.classList.add('dragging');e.dataTransfer.effectAllowed='move'});item.addEventListener('dragend',()=>{if(dragEl)dragEl.classList.remove('dragging');dragEl=null;container.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));saveNewOrderShow(container)});item.addEventListener('dragover',e=>{e.preventDefault();const target=item;if(dragEl===target)return;const rect=target.getBoundingClientRect();const before=(e.clientY-rect.top)<rect.height/2;target.classList.add('drop-target');container.insertBefore(dragEl,before?target:target.nextSibling)});item.addEventListener('dragleave',()=>item.classList.remove('drop-target'))})}
+    function saveNewOrderShow(container){const order=[...container.querySelectorAll('.list-item')].map((el,idx)=>({ssid:el.dataset.ssid,order:idx}));order.forEach(({ssid,order})=>{const row=state.showSongs.find(x=>x.id===ssid);if(row)row.order=order});persist('showSongs')}
+
+    // --- DnD Queue ---
+    function enableDndQueue(container){let drag=null;container.querySelectorAll('.list-item[draggable="true"]').forEach(item=>{item.addEventListener('dragstart',e=>{drag=item;e.dataTransfer.effectAllowed='move';item.classList.add('dragging')});item.addEventListener('dragend',()=>{item.classList.remove('dragging');drag=null;saveNewOrderQueue(container)});item.addEventListener('dragover',e=>{e.preventDefault();const target=item;if(drag===target)return;const rect=target.getBoundingClientRect();const before=(e.clientY-rect.top)<rect.height/2;container.insertBefore(drag,before?target:target.nextSibling)})})}
+    function saveNewOrderQueue(container){const newOrder=[...container.querySelectorAll('.list-item')].map(el=>Number(el.dataset.idx));state.queue=newOrder.map(i=>state.queue[i]);persist('queue');renderQueue()}
+
+    // --- FX ---
+    const fx={overlay:el('fxOverlay'),blackout:false,setOpacity(v,ms=250){this.overlay.style.transition=`opacity ${ms}ms ease`;this.overlay.style.opacity=String(v)},fadeIn(ms=2000){this.setOpacity(0,ms)},fadeOut(ms=2000){this.setOpacity(1,ms)},toggleBlackout(){this.blackout=!this.blackout;this.overlay.style.opacity=this.blackout?'1':'0'},beep(){const ctx=new(window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.frequency.value=1000;osc.connect(gain);gain.connect(ctx.destination);gain.gain.setValueAtTime(0.6,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.0);osc.start();osc.stop(ctx.currentTime+1.0)}};
+
+    // --- Utils ---
+    function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]))}
+
+    // --- Event wiring ---
+    document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>setActiveTab(btn.id.replace('tabbtn-',''))));
+
+    el('playNow').addEventListener('click',()=>{const url=el('manualUrl').value.trim();if(!url)return;playUrl(url,url)});
+    el('saveToLib').addEventListener('click',()=>{const url=el('manualUrl').value.trim();if(!url)return;const title=prompt('Title for library entry',url)||url;const artist=prompt('Artist (optional)','')||'';const s=makeSong({title,artist,url});if(state.currentShowId){addSongToShow(state.currentShowId,s.id)}persistAll();renderShowPlaylist();renderLibrary()});
+    el('openSrc').addEventListener('click',()=>{if(state.lastSrc)window.open(state.lastSrc,'_blank')});
+    el('openNewTab')?.addEventListener('click',()=>{if(state.lastSrc)window.open(state.lastSrc,'_blank')});
+    el('presenter').addEventListener('click',()=>{openPresenter()});
+    el('clearPlayer').addEventListener('click',()=>{el('player').src='about:blank';state.lastSrc=null;updateNowPlaying('—')});
+    el('manualUrl').addEventListener('keydown',e=>{if(e.key==='Enter')el('playNow').click()});
+
+    el('showSelect').addEventListener('change',e=>{state.currentShowId=e.target.value;persistAll();loadPlayedForShow();renderShowPlaylist()});
+    el('persistPlayed').addEventListener('change',e=>{state.persistPlayed=e.target.checked;persistAll();if(!state.persistPlayed){session.played={};Store.remove(playedKey(state.currentShowId))}renderShowPlaylist()});
+
+    el('newShow').addEventListener('click',()=>{const name=prompt('Show name');if(!name)return;const sh=makeShow({name});state.currentShowId=sh.id;persistAll();renderShows()});
+    el('renameShow').addEventListener('click',()=>{const sh=state.shows.find(s=>s.id===state.currentShowId);if(!sh)return;const name=prompt('New name',sh.name);if(!name)return;sh.name=name;persist('shows');renderShows()});
+    el('archiveShow').addEventListener('click',()=>{if(!confirm('Archive this show?'))return;state.showSongs=state.showSongs.filter(x=>x.showId!==state.currentShowId);state.shows=state.shows.filter(s=>s.id!==state.currentShowId);state.currentShowId=state.shows[0]?.id||null;persistAll();renderShows()});
+
+    el('addSongToShow').addEventListener('click',()=>{const url=prompt('Song URL');if(!url)return;const title=prompt('Title')||url;const artist=prompt('Artist')||'';const s=makeSong({title,artist,url});addSongToShow(state.currentShowId,s.id);persistAll();renderShowPlaylist();renderLibrary()});
+    el('importFromLib').addEventListener('click',()=>setActiveTab('library'));
+    el('resetPlayed').addEventListener('click',()=>{if(confirm('Clear played markers for this show?')){session.played={};savePlayedForShow();renderShowPlaylist()}});
+    el('exportShow').addEventListener('click',()=>{const list=state.showSongs.filter(x=>x.showId===state.currentShowId).map(x=>state.songs.find(s=>s.id===x.songId));download('show.json',JSON.stringify(list,null,2))});
+
+    // Import current Show JSON
+    el('importShow').addEventListener('click', () => el('importShowInput').click());
+    el('importShowInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        // Accept either: array of songs [{title,artist,url,...}] or {songs:[...]}
+        const items = Array.isArray(data) ? data : (Array.isArray(data.songs) ? data.songs : []);
+        if (!items.length) { alert('No songs found in JSON'); return; }
+        const showId = state.currentShowId;
+        // Replace current show's list
+        state.showSongs = state.showSongs.filter(x => x.showId != showId);
+        items.forEach(obj => {
+          if (!obj || !obj.url) return;
+          let s = state.songs.find(x => x.url === obj.url);
+          if (!s) {
+            s = makeSong({ 
+              title: obj.title || obj.url, 
+              artist: obj.artist || '', 
+              url: obj.url, 
+              tags: obj.tags || [] 
+            });
+          } else {
+            // Optionally update title/artist if provided
+            if (obj.title) s.title = obj.title;
+            if (obj.artist) s.artist = obj.artist;
+            if (obj.tags) s.tags = obj.tags;
+          }
+          addSongToShow(showId, s.id);
+        });
+        persistAll();
+        renderShowPlaylist();
+        renderLibrary();
+        alert('Show imported: ' + items.length + ' item(s).');
+      } catch (err) {
+        alert('Import failed: ' + err);
+      } finally {
+        e.target.value = ''; // reset file input
+      }
+    });
+
+    el('loadDemo').addEventListener('click',loadDemo);el('loadDemo2').addEventListener('click',loadDemo);
+
+    document.querySelector('#libTable tbody').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const act=btn.dataset.act;const id=btn.dataset.id;const s=state.songs.find(x=>x.id===id);if(act==='preview'){if(s){playUrl(s.url,s.title);el('manualUrl').value=s.url}}if(act==='addToShow'){if(s){addSongToShow(state.currentShowId,s.id);persist('showSongs');renderShowPlaylist()}}if(act==='edit'){if(!s)return;const title=prompt('New title',s.title)||s.title;const artist=prompt('Artist',s.artist||'')||'';const tags=prompt('Tags (space-separated)',(s.tags||[]).join(' '))||'';s.title=title;s.artist=artist;s.tags=tags.split(' ').filter(Boolean);persist('songs');renderLibrary();renderShowPlaylist()}if(act==='deleteSong'){if(!confirm('Delete from library?'))return;state.songs=state.songs.filter(x=>x.id!==id);state.showSongs=state.showSongs.filter(x=>x.songId!==id);persistAll();renderLibrary();renderShowPlaylist()}});
+
+    el('showPlaylist').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const act=btn.dataset.act; if(act==='play'){const s=state.songs.find(x=>x.id===btn.dataset.id);if(!s)return;playUrl(s.url,s.title);el('manualUrl').value=s.url;const ssid=btn.dataset.ssid;if(ssid){session.played[ssid]=true;savePlayedForShow();renderShowPlaylist()}} if(act==='queue'){state.queue.push({id:uid(),songId:btn.dataset.id});persist('queue');renderQueue()} if(act==='unplay'){const ssid=btn.dataset.ssid;if(ssid){delete session.played[ssid];savePlayedForShow();renderShowPlaylist()}} if(act==='editSong'){const s=state.songs.find(x=>x.id===btn.dataset.id);if(!s)return;const title=prompt('New title',s.title)||s.title;const artist=prompt('Artist',s.artist||'')||'';const tags=prompt('Tags (space-separated)',(s.tags||[]).join(' '))||'';s.title=title;s.artist=artist;s.tags=tags.split(' ').filter(Boolean);persist('songs');renderLibrary();renderShowPlaylist()} if(act==='remove'){state.showSongs=state.showSongs.filter(x=>x.id!==btn.dataset.ssid);persist('showSongs');renderShowPlaylist()}});
+
+    el('queueList').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const act=btn.dataset.act;const idx=Number(btn.dataset.idx);if(act==='queuePlay'){const it=state.queue.splice(idx,1)[0];persist('queue');renderQueue();if(!it)return;if(it.songId){const s=state.songs.find(x=>x.id===it.songId);if(s)playUrl(s.url,s.title)}else if(it.url)playUrl(it.url)} if(act==='queueRemove'){state.queue.splice(idx,1);persist('queue');renderQueue()}});
+
+    // Queue reordering is handled by DnD
+
+    el('historyList').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;if(btn.dataset.act==='historyReplay'){playUrl(decodeURIComponent(btn.dataset.url))}});
+
+    // Notes
+    el('notesArea').addEventListener('input',()=>{state.notes=el('notesArea').value;Store.save('dj.notes',state.notes);el('notesSaved').textContent='Saved '+new Date().toLocaleTimeString()});
+    document.querySelectorAll('#tab-notes [data-timer]').forEach(b=>b.addEventListener('click',()=>addTimer(Number(b.dataset.timer))));
+    function addTimer(seconds){const t={id:uid(),ends:Date.now()+seconds*1000};const box=el('timers');const row=document.createElement('div');row.className='list-item';row.dataset.id=t.id;row.innerHTML=`<div><strong>Countdown</strong><div class=\"meta\"></div></div><div class=\"row\"><button class=\"btn ghost\">Remove</button></div>`;row.querySelector('.btn').addEventListener('click',()=>row.remove());box.appendChild(row);const iv=setInterval(()=>{const left=Math.max(0,t.ends-Date.now());if(left<=0){clearInterval(iv);row.querySelector('.meta').textContent='Done';return}const mm=String(Math.floor(left/60000)).padStart(2,'0');const ss=String(Math.floor((left%60000)/1000)).padStart(2,'0');row.querySelector('.meta').textContent=`${mm}:${ss}`},200)}
+
+    // FX events
+    document.addEventListener('click',e=>{const id=e.target?.id;if(id==='fxFadeIn')fx.fadeIn();if(id==='fxFadeOut')fx.fadeOut();if(id==='fxBlackout')fx.toggleBlackout();if(id==='fxBeep')fx.beep()});
+
+    // Settings
+    el('exportAll').addEventListener('click',()=>{const dump={state:{songs:state.songs,shows:state.shows,showSongs:state.showSongs,queue:state.queue,history:state.history,currentShowId:state.currentShowId,notes:state.notes}};download('dj-state.json',JSON.stringify(dump,null,2))});
+    el('importAll').addEventListener('click',()=>el('importAllInput').click());
+    el('importAllInput').addEventListener('change',async(e)=>{const file=e.target.files?.[0];if(!file)return;const text=await file.text();try{const dump=JSON.parse(text);if(!confirm('Import will overwrite current data. Continue?'))return;['dj.songs','dj.shows','dj.showSongs','dj.queue','dj.history','dj.currentShow','dj.notes'].forEach(Store.remove);Object.assign(state,{songs:dump.state.songs||[],shows:dump.state.shows||[],showSongs:dump.state.showSongs||[],queue:dump.state.queue||[],history:dump.state.history||[],currentShowId:dump.state.currentShowId||null,notes:dump.state.notes||''});persistAll();boot()}catch(err){alert('Import failed: '+err)}});
+    el('wipeAll').addEventListener('click',()=>{if(!confirm('Wipe ALL local data?'))return;['dj.songs','dj.shows','dj.showSongs','dj.queue','dj.history','dj.currentShow','dj.notes'].forEach(Store.remove);location.reload()});
+
+    function loadDemo(){if(!confirm('Replace current local data with demo data?'))return;['dj.songs','dj.shows','dj.showSongs','dj.queue','dj.history','dj.currentShow','dj.notes'].forEach(Store.remove);location.reload()}
+
+    // Presenter window
+    function openPresenter(){const html=`<!doctype html><meta charset=utf-8><title>Presenter</title><style>html,body{margin:0;height:100%;background:#000} .wrap{position:fixed;inset:0} iframe{width:100%;height:100%;border:0;background:#000}.tab-panel { min-height: 520px; }
+.topbar > * { white-space: nowrap; }
+.tab-panel { min-height: 520px; }
+
+/* === Bulletproof player column: fixed width at desktop so .program-frame never shifts on Show → Play === */
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: 960px minmax(0, 1fr); } /* adjust 960px if you want bigger/smaller */
+  .left { width: 960px; }
+  .program-frame { width: 100%; }
+}
+
+</style><div class=wrap><iframe id=player allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><script>window.addEventListener('message',e=>{if(e.data&&e.data.type==='setSrc'){document.getElementById('player').src=e.data.src}});<\/script>`;session.presenter=window.open('data:text/html,'+encodeURIComponent(html),'presenter','width=1280,height=720');if(state.lastSrc){const {embedUrl}=normalizeUrl(state.lastSrc);setTimeout(()=>{try{session.presenter.postMessage({type:'setSrc',src:embedUrl},'*')}catch{}} ,400)}}
+
+    // Clock & boot
+    setInterval(()=>{el('clock').textContent=new Date().toLocaleTimeString()},500);
+    function boot(){el('notesArea').value=state.notes||'';el('notesSaved').textContent=state.notes?'Loaded':'Not saved';renderShows();renderLibrary();renderQueue();renderHistory()}
+    boot();
+  </script>
+
+<script>
+(function(){
+  // ------- Beep helper: 1.5s -------
+  function beep(freq=880, duration=1.5){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!window.__ac) window.__ac = new AC();
+      var ctx = window.__ac;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.12, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + duration);
+    }catch(e){}
+  }
+  window.beep = beep;
+
+  // ------- Emoji FX -------
+  var fxLayer = document.getElementById('fxLayer');
+  var emojiInput = document.getElementById('emojiInput');
+  var rainBtn = document.getElementById('fxRain');
+  var boomBtn = document.getElementById('fxBoom');
+  if(!fxLayer || !rainBtn || !boomBtn){ return; }
+
+  function parseEmojis(){
+    var s = (emojiInput && emojiInput.value && emojiInput.value.trim()) || '😂💸';
+    var list = Array.from(s).filter(function(ch){ return /\S/.test(ch); });
+    return list.length ? list : ['😂','💸'];
+  }
+  function r(min,max){ return Math.random()*(max-min)+min; }
+
+  function emojiRain(ms){
+    ms = ms || 5000;
+    var end = Date.now() + ms;
+    function spawn(){
+      if(Date.now() > end) return;
+      var rect = fxLayer.getBoundingClientRect();
+      var emojis = parseEmojis();
+      var count = Math.floor(r(10, 18));
+      for(var i=0;i<count;i++){
+        var e = document.createElement('span');
+        e.className = 'fx-emoji';
+        e.textContent = emojis[(Math.random()*emojis.length)|0];
+        var size = r(22, 60);
+        e.style.fontSize = size + 'px';
+        var x = r(0, Math.max(0, rect.width - size));
+        e.style.left = x + 'px';
+        e.style.setProperty('--x', '0px');
+        e.style.setProperty('--s', (size/36).toFixed(2));
+        e.style.setProperty('--H', rect.height + 'px');
+        e.style.animation = 'fxFallBounce ' + (r(1.8, 2.6)).toFixed(2) + 's linear forwards';
+        fxLayer.appendChild(e);
+        (function(el){ setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 5600); })(e);
+      }
+      setTimeout(spawn, r(80, 180));
+    }
+    spawn();
+  }
+
+  function emojiExplosion(ms){
+    ms = ms || 5000;
+    var start = Date.now();
+    function burst(){
+      var rect = fxLayer.getBoundingClientRect();
+      var cx = rect.width/2, cy = rect.height/2;
+      var emojis = parseEmojis();
+      var n = Math.floor(r(12, 20));
+      for(var i=0;i<n;i++){
+        var e = document.createElement('span');
+        e.className = 'fx-emoji';
+        e.textContent = emojis[(Math.random()*emojis.length)|0];
+        var size = r(22, 58);
+        e.style.fontSize = size + 'px';
+        e.style.left = (cx - size/2) + 'px';
+        e.style.top  = (cy - size/2) + 'px';
+        var ang = r(0, Math.PI*2);
+        var dist = r(rect.width*0.28, rect.width*0.62);
+        e.style.setProperty('--dx', (Math.cos(ang)*dist).toFixed(1) + 'px');
+        e.style.setProperty('--dy', (Math.sin(ang)*dist).toFixed(1) + 'px');
+        e.style.setProperty('--rot', (r(-220,220)).toFixed(0) + 'deg');
+        e.style.setProperty('--s', (size/36).toFixed(2));
+        e.style.setProperty('--H', rect.height + 'px');
+        e.style.animation = 'fxExplode ' + (r(0.9, 1.3)).toFixed(2) + 's ease-out forwards';
+        fxLayer.appendChild(e);
+        (function(el){ setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, 1800); })(e);
+      }
+    }
+    function loop(){
+      if(Date.now()-start > ms) return;
+      burst();
+      setTimeout(loop, r(280, 600));
+    }
+    loop();
+  }
+
+  rainBtn.addEventListener('click', function(){ emojiRain(5000); });
+  boomBtn.addEventListener('click', function(){ emojiExplosion(5000); });
+
+  // Optional: keys
+  window.addEventListener('keydown', function(ev){
+    if (ev.target && /input|textarea/i.test(ev.target.tagName)) return;
+    if (ev.key === 'r' || ev.key === 'R') emojiRain(5000);
+    if (ev.key === 'e' || ev.key === 'E') emojiExplosion(5000);
+  });
+})();
+</script>
+
+</body>
+</html>
